@@ -1,0 +1,7 @@
+.env
+node_modules/
+dist/
+diagrams/*.drawio
+themes/*.theme.json
+templates/user-*.template.json
+.superpowers/
