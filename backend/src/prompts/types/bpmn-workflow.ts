@@ -15,11 +15,15 @@ Follow this EXACT parent-child hierarchy:
 
   [2] Lane cells — one per actor, stacked top-to-bottom inside pool
       parent="2" (the pool id)
-      style="swimlane;startSize=96;horizontal=0;fillColor=#EBF0F9;strokeColor=#1B2B5A;fontStyle=1;fontSize=11;fontColor=#FFFFFF;"
+      style="swimlane;startSize=96;horizontal=0;fillColor=#E2E8F0;strokeColor=#1B2B5A;fontStyle=1;fontSize=11;fontColor=#000000;"
       ← horizontal=0 puts the actor label on the LEFT strip (96px wide)
+      ← fontColor=#000000 — lane labels MUST be black
+      ← fillColor sets the header strip colour; keep it light so black text is readable
       ← value="Actor Name" → this is what appears in the left label strip
       geometry: x=0, y=(20 + laneIndex×130), width=1400, height=130
-      Use alternating body fills: #EBF0F9, #F0F4FF, #FFF8EC, #F0FBF4
+      Use alternating swimlaneHead fills via swimlaneLine=0 and set body fill in swimlaneBody:
+        Lane 0: fillColor=#E2E8F0   Lane 1: fillColor=#EDF2F7
+        Lane 2: fillColor=#FEF9EC   Lane 3: fillColor=#EDF7F2
 
   [3] Task/event cells — children of their lane cell
       parent = their lane's cell id
@@ -36,6 +40,9 @@ Follow this EXACT parent-child hierarchy:
 Start event (40×40):
   style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#1B2B5A;strokeColor=#1B2B5A;fontColor=#FFFFFF;fontSize=8;"
   y = (130-40)/2 = 45
+  x = 30  ← MUST be ≥ 30. The 96px header strip is SEPARATE from the content area.
+           x=0 within the lane cell already clears the header — start event goes in the LANE BODY, not the header.
+           NEVER place the start event at a negative x or overlap the actor name strip.
 
 End event (40×40):
   style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fillColor=#FFFFFF;strokeColor=#1B2B5A;strokeWidth=4;fontSize=8;"
@@ -66,9 +73,15 @@ Lane 0: x=0  y=20  width=1400 height=130  (actor 1)
 Lane 1: x=0  y=150 width=1400 height=130  (actor 2)
 Lane 2: x=0  y=280 width=1400 height=130  (actor 3)
 Lane 3: x=0  y=410 width=1400 height=130  (actor 4)
-Step positions (x, relative to lane, after header):
-  Step 1: x=30,   Step 2: x=200, Step 3: x=370
-  Step 4: x=540,  Step 5: x=710, Step 6: x=880, Step 7: x=1050
+Step positions (x, relative to lane content area — header is automatic, do NOT subtract 96):
+  Start event: x=30  (40px wide, so centre at x=50)
+  Step 1 task: x=100
+  Step 2 task: x=270
+  Step 3 task: x=440  (gateway: x=450, 60×60)
+  Step 4 task: x=610
+  Step 5 task: x=780
+  Step 6 task: x=950
+  End event:   x=1150  (40px wide)
 
 == LABELS ==
 Keep node labels short (3-5 words). Use \\n for line breaks in value strings.
