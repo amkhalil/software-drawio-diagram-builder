@@ -1,4 +1,4 @@
-import { AzureOpenAI } from '@azure/openai';
+import { AzureOpenAI } from 'openai';
 import { config } from '../config.js';
 
 export type ChatMessage = {
