@@ -18,7 +18,6 @@ GEOMETRY:
 - Header row: 28px high
 - Bottom bars: 28px high each
 
-CELL CONTENT (HTML label format):
-  <b style="font-size:7px">Capability Name</b><br>
-  <font style="font-size:6px;color:#64748B">Sub-cap 1 · Sub-cap 2</font>
+CELL CONTENT — HTML inside the value="" attribute MUST be XML-entity-escaped:
+  value="&lt;b style=&quot;font-size:7px&quot;&gt;Capability Name&lt;/b&gt;&lt;br/&gt;&lt;font style=&quot;font-size:6px;color:#64748B&quot;&gt;Sub-cap 1 · Sub-cap 2&lt;/font&gt;"
 `.trim();

@@ -16,4 +16,6 @@ LAYOUT RULES:
 - Happy path: solid secure-colour arrows
 - Revision/error path: dashed legacy-colour arrows
 - Always number the steps with small circle annotations
+- CRITICAL: All text in value="" attributes must be XML-escaped. & → &amp;  < → &lt;  > → &gt;  " → &quot;
+  Example: value="Review &amp; Approve" NOT value="Review & Approve"
 `.trim();

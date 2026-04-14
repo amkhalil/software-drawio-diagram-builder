@@ -167,18 +167,67 @@ ${BASE_SYSTEM_PROMPT}`,
     // Strip markdown code fences the model may have added
     let xml = raw.replace(/^```(?:xml)?\r?\n?/im, '').replace(/\r?\n?```\s*$/m, '').trim();
 
-    // Fix unescaped < and & inside double-quoted attribute values.
-    // This is the most common AI output defect: writing <b>label</b> instead of &lt;b&gt;label&lt;/b&gt;
-    xml = xml.replace(/="([^"]*)"/gs, (_m, val: string) => {
-      const fixed = val
-        // Escape & only when it is not already the start of a valid entity (&amp; &lt; &gt; &quot; &apos; &#N; &#xN;)
-        .replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;')
-        // Escape bare < (entity-escaped ones are already gone via the & step above)
-        .replace(/</g, '&lt;');
-      return `="${fixed}"`;
-    });
+    // Full state-machine sanitizer — handles " and ' delimited attributes, text content,
+    // comments, CDATA, and processing instructions. Preserves valid entity refs.
+    const out: string[] = [];
+    let i = 0;
+    const len = xml.length;
 
-    return xml;
+    const pushValidEntity = (pos: number): number => {
+      // If &name; or &#N; or &#xN; at pos, push it as-is and return end pos; else push &amp; and return pos+1
+      const m = /^&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/.exec(xml.slice(pos));
+      if (m) { out.push(m[0]); return pos + m[0].length; }
+      out.push('&amp;'); return pos + 1;
+    };
+
+    while (i < len) {
+      if (xml[i] === '<') {
+        // --- Comment ---
+        if (xml.startsWith('<!--', i)) {
+          const end = xml.indexOf('-->', i);
+          const seg = end === -1 ? xml.slice(i) : xml.slice(i, end + 3);
+          out.push(seg); i += seg.length; continue;
+        }
+        // --- CDATA ---
+        if (xml.startsWith('<![CDATA[', i)) {
+          const end = xml.indexOf(']]>', i);
+          const seg = end === -1 ? xml.slice(i) : xml.slice(i, end + 3);
+          out.push(seg); i += seg.length; continue;
+        }
+        // --- Processing instruction / DOCTYPE ---
+        if (xml[i + 1] === '?' || (xml[i + 1] === '!' && !xml.startsWith('<![', i))) {
+          const end = xml.indexOf('>', i);
+          const seg = end === -1 ? xml.slice(i) : xml.slice(i, end + 1);
+          out.push(seg); i += seg.length; continue;
+        }
+
+        // --- Regular tag — scan name and attributes ---
+        out.push('<'); i++;
+        let inTag = true;
+        while (i < len && inTag) {
+          const ch = xml[i];
+          if (ch === '>') { out.push('>'); i++; inTag = false; }
+          else if (ch === '/' && xml[i + 1] === '>') { out.push('/>'); i += 2; inTag = false; }
+          else if (ch === '"' || ch === "'") {
+            // Attribute value — escape bare & and <
+            const q = ch; out.push(q); i++;
+            while (i < len && xml[i] !== q) {
+              if (xml[i] === '&') { i = pushValidEntity(i); }
+              else if (xml[i] === '<') { out.push('&lt;'); i++; }
+              else { out.push(xml[i]); i++; }
+            }
+            if (i < len) { out.push(xml[i]); i++; } // closing quote
+          } else { out.push(ch); i++; }
+        }
+      } else if (xml[i] === '&') {
+        // & in text content between tags
+        i = pushValidEntity(i);
+      } else {
+        out.push(xml[i]); i++;
+      }
+    }
+
+    return out.join('');
   }
 
   validateXml(xml: string): void {
