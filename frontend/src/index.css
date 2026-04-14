@@ -1,0 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #F8FAFC; color: #1B2B5A; height: 100vh; overflow: hidden; }
+#root { height: 100vh; display: flex; flex-direction: column; }
