@@ -1,0 +1,10 @@
+{
+  "id": "strangler-fig",
+  "name": "Strangler Fig Pattern",
+  "description": "Legacy system migration pattern with Façade router, traffic % shifting, and annotated abstraction layer.",
+  "category": "pattern",
+  "builtIn": true,
+  "defaultTheme": "default",
+  "systemPromptFragment": "strangler-fig",
+  "exampleXml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel>"
+}

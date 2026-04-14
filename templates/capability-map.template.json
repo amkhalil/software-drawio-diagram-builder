@@ -1,0 +1,10 @@
+{
+  "id": "capability-map",
+  "name": "Business Capability Map",
+  "description": "L0/L1/L2 capability hierarchy grid, colour-coded by business domain, with shared services and AI platform foundation bars.",
+  "category": "business",
+  "builtIn": true,
+  "defaultTheme": "default",
+  "systemPromptFragment": "capability-map",
+  "exampleXml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel>"
+}

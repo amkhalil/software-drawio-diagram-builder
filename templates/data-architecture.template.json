@@ -1,0 +1,10 @@
+{
+  "id": "data-architecture",
+  "name": "Data Architecture",
+  "description": "Source systems → ingestion → lake/warehouse zones → serving layer. Protocol-labelled arrows.",
+  "category": "data",
+  "builtIn": true,
+  "defaultTheme": "default",
+  "systemPromptFragment": "data-architecture",
+  "exampleXml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel>"
+}

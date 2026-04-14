@@ -1,0 +1,10 @@
+{
+  "id": "sequence",
+  "name": "Sequence Diagram",
+  "description": "Multi-actor sequence with numbered steps, solid request / dashed response lines, and lifelines.",
+  "category": "process",
+  "builtIn": true,
+  "defaultTheme": "default",
+  "systemPromptFragment": "sequence",
+  "exampleXml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel>"
+}

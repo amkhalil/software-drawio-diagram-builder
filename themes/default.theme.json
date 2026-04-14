@@ -1,0 +1,21 @@
+{
+  "name": "Default",
+  "zones": {
+    "internet":  { "fill": "#F8F8F8", "stroke": "#CBD5E0", "label": "#64748B" },
+    "dmz":       { "fill": "#FFFBF0", "stroke": "#F0C060", "label": "#92400E" },
+    "secure":    { "fill": "#EBF0F9", "stroke": "#94B4E0", "label": "#1B3A6B" },
+    "firewall":  { "fill": "#FDF0F0", "stroke": "#E8A0A0", "label": "#8B1A1A" }
+  },
+  "nodes": {
+    "primary":   { "fill": "#FFFFFF", "stroke": "#1B2B5A", "text": "#1B2B5A" },
+    "highlight": { "fill": "#1B2B5A", "stroke": "#1B2B5A", "text": "#FFFFFF" },
+    "warning":   { "fill": "#FFF8EC", "stroke": "#C8860A", "text": "#78350F" }
+  },
+  "arrows": {
+    "default":  "#1B2B5A",
+    "internal": "#C8860A",
+    "secure":   "#1B3A6B",
+    "legacy":   "#8B1A1A"
+  },
+  "font": "Helvetica"
+}

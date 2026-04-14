@@ -1,0 +1,10 @@
+{
+  "id": "bpmn-workflow",
+  "name": "BPMN Workflow",
+  "description": "Swim-lane process flows with BPMN start/end events, conditional gateways, cross-lane handoffs, and phase markers.",
+  "category": "process",
+  "builtIn": true,
+  "defaultTheme": "default",
+  "systemPromptFragment": "bpmn-workflow",
+  "exampleXml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel>"
+}

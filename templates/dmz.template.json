@@ -1,0 +1,10 @@
+{
+  "id": "dmz",
+  "name": "DMZ Architecture",
+  "description": "Internet → Firewall → DMZ (Reverse Proxy, WAF, Load Balancer) → Firewall → Secure Zone (HTTP Servers, ESB, backends). Protocol labels on every arrow.",
+  "category": "deployment",
+  "builtIn": true,
+  "defaultTheme": "default",
+  "systemPromptFragment": "dmz",
+  "exampleXml": "<mxGraphModel><root><mxCell id=\"0\"/><mxCell id=\"1\" parent=\"0\"/></root></mxGraphModel>"
+}
