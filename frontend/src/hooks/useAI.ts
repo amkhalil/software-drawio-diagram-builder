@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { aiApi } from '../services/api';
 import type { ChatMessage, ConfirmResult } from '../types';
 
@@ -8,6 +8,7 @@ export function useAI(onXmlReady: (xml: string) => void) {
   const [loading, setLoading] = useState(false);
   const [currentXml, setCurrentXml] = useState('');
   const [currentDiagramType, setCurrentDiagramType] = useState('');
+  const pendingImageXml = useRef<string | null>(null);
 
   const push = (msg: ChatMessage) => setMessages(prev => [...prev, msg]);
 
@@ -29,7 +30,15 @@ export function useAI(onXmlReady: (xml: string) => void) {
     setPending(null);
     setLoading(true);
     try {
-      const { xml } = await aiApi.generate(confirmed);
+      let xml: string;
+      if (pendingImageXml.current) {
+        // Image was already converted — use it directly instead of re-generating from metadata
+        xml = pendingImageXml.current;
+        pendingImageXml.current = null;
+      } else {
+        const result = await aiApi.generate(confirmed);
+        xml = result.xml;
+      }
       setCurrentXml(xml);
       setCurrentDiagramType(confirmed.diagramType);
       push({ role: 'assistant', content: '✓ Diagram generated. You can now edit it or ask me to refine it.', xml });
@@ -65,9 +74,9 @@ export function useAI(onXmlReady: (xml: string) => void) {
     try {
       const base64 = await fileToBase64(file);
       const { xml, confirmResult } = await aiApi.image(base64, file.type, prompt);
+      pendingImageXml.current = xml;  // held until user confirms, then used directly
       setPending(confirmResult);
       push({ role: 'confirm', content: 'I analysed the image. Here is what I extracted:', confirmResult });
-      setCurrentXml(xml);
     } catch (e) {
       push({ role: 'assistant', content: `Image analysis failed: ${String(e)}` });
     } finally {
@@ -75,7 +84,7 @@ export function useAI(onXmlReady: (xml: string) => void) {
     }
   }, []);
 
-  return { messages, pending, loading, sendPrompt, confirmAndGenerate, sendChat, sendImage };
+  return { messages, pending, loading, hasDiagram: !!currentXml, sendPrompt, confirmAndGenerate, sendChat, sendImage };
 }
 
 async function fileToBase64(file: File): Promise<string> {

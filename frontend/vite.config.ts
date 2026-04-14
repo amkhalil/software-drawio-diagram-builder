@@ -5,8 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:3001',
-      '/copilot': 'http://localhost:3001',
+      '/api': 'http://localhost:3010',
+      '/copilot': 'http://localhost:3010',
     },
   },
 });

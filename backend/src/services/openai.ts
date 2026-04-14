@@ -36,7 +36,7 @@ export async function chatComplete(
   const response = await getClient().chat.completions.create({
     model,
     messages: messages as any,
-    max_tokens: maxTokens,
+    max_completion_tokens: maxTokens,
     temperature: 0.2,
   });
 

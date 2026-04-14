@@ -7,7 +7,7 @@ import type { ConfirmResult } from '../../types';
 interface Props { onXmlReady: (xml: string) => void; }
 
 export function AIPanel({ onXmlReady }: Props) {
-  const { messages, pending, loading, sendPrompt, confirmAndGenerate, sendChat, sendImage } = useAI(onXmlReady);
+  const { messages, pending, loading, hasDiagram, sendPrompt, confirmAndGenerate, sendChat, sendImage } = useAI(onXmlReady);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -15,7 +15,8 @@ export function AIPanel({ onXmlReady }: Props) {
   }, [messages]);
 
   const handleSend = (text: string) => {
-    if (pending) { sendChat(text); } else { sendPrompt(text); }
+    // If a diagram already exists, refine it — only start fresh if there's no diagram yet
+    if (hasDiagram) { sendChat(text); } else { sendPrompt(text); }
   };
 
   const handleConfirm = (r: ConfirmResult) => confirmAndGenerate(r);

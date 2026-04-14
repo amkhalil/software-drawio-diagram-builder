@@ -63,8 +63,9 @@ ${req.additionalContext ? `Additional context: ${req.additionalContext}` : ''}
       4096
     );
 
-    this.validateXml(xml.trim());
-    return xml.trim();
+    const cleaned = this.sanitizeXml(xml);
+    this.validateXml(cleaned);
+    return cleaned;
   }
 
   async chat(req: ChatRequest): Promise<string> {
@@ -84,8 +85,54 @@ ${BASE_SYSTEM_PROMPT}`,
     ];
 
     const xml = await chatComplete(messages, 'small', 4096);
-    this.validateXml(xml.trim());
-    return xml.trim();
+    const cleaned = this.sanitizeXml(xml);
+    this.validateXml(cleaned);
+    return cleaned;
+  }
+
+  async analyzeImageMetadata(imageBase64: string, mimeType: string): Promise<ConfirmResult> {
+    const dataUrl = `data:${mimeType};base64,${imageBase64}`;
+    const raw = await chatComplete(
+      [
+        {
+          role: 'system',
+          content: `You are an expert at analysing architecture and business diagrams from images.
+Examine the image carefully and extract structured metadata about the diagram.
+Return ONLY valid JSON matching this shape exactly. No prose, no markdown, no code fences.
+
+{
+  "diagramType": one of: "capability-map" | "dmz" | "strangler-fig" | "data-architecture" | "bpmn-workflow" | "sequence" | "unknown",
+  "templateId": (same value as diagramType),
+  "cloudPlatform": "azure" | "aws" | "gcp" | "on-prem" | "hybrid" | "unknown",
+  "theme": "default",
+  "entities": {
+    "domains": ["top-level domain or category names visible in the diagram"],
+    "systems": ["system, application, or platform names"],
+    "actors": ["people, roles, or personas"],
+    "zone_internet": [],
+    "zone_dmz": [],
+    "zone_secure": []
+  },
+  "summary": ["one sentence describing the diagram's overall purpose", "key structural feature or layout", "notable content or important highlight"]
+}`,
+        },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: 'Analyse this diagram image and return the structured metadata JSON.' },
+            { type: 'image_url', image_url: { url: dataUrl } },
+          ] as any,
+        },
+      ],
+      'large',
+      512
+    );
+    try {
+      const cleaned = raw.replace(/```(?:json)?\n?/g, '').replace(/```/g, '').trim();
+      return JSON.parse(cleaned) as ConfirmResult;
+    } catch {
+      throw new Error(`Failed to parse image metadata JSON: ${raw.slice(0, 200)}`);
+    }
   }
 
   async imageToXml(req: ImageRequest): Promise<string> {
@@ -111,8 +158,27 @@ ${BASE_SYSTEM_PROMPT}`,
       4096
     );
 
-    this.validateXml(xml.trim());
-    return xml.trim();
+    const cleaned = this.sanitizeXml(xml);
+    this.validateXml(cleaned);
+    return cleaned;
+  }
+
+  sanitizeXml(raw: string): string {
+    // Strip markdown code fences the model may have added
+    let xml = raw.replace(/^```(?:xml)?\r?\n?/im, '').replace(/\r?\n?```\s*$/m, '').trim();
+
+    // Fix unescaped < and & inside double-quoted attribute values.
+    // This is the most common AI output defect: writing <b>label</b> instead of &lt;b&gt;label&lt;/b&gt;
+    xml = xml.replace(/="([^"]*)"/gs, (_m, val: string) => {
+      const fixed = val
+        // Escape & only when it is not already the start of a valid entity (&amp; &lt; &gt; &quot; &apos; &#N; &#xN;)
+        .replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;')
+        // Escape bare < (entity-escaped ones are already gone via the & step above)
+        .replace(/</g, '&lt;');
+      return `="${fixed}"`;
+    });
+
+    return xml;
   }
 
   validateXml(xml: string): void {

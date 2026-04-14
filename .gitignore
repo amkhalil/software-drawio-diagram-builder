@@ -1,7 +1,22 @@
+# Secrets — never commit
 .env
+
+# Dependencies & build output
 node_modules/
 dist/
+
+# User data — local only
 diagrams/*.drawio
 themes/*.theme.json
 templates/user-*.template.json
+
+# Local tooling state
 .superpowers/
+.claude/
+
+# Uploaded images / screenshots
+*.jpeg
+*.jpg
+*.png
+!frontend/public/**
+!frontend/src/assets/**

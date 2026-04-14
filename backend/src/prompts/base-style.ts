@@ -23,7 +23,8 @@ Edge styles:
 
 RULES:
 - Always use Helvetica or ${theme.font} as fontFamily
-- All node labels in HTML: use <b> for name, <font style="font-size:6px"> for subtitle
+- All node labels in HTML: use &lt;b&gt; for name, &lt;font style="font-size:6px"&gt; for subtitle
+- CRITICAL: HTML inside XML attribute values MUST be entity-escaped: < → &lt;  > → &gt;  & → &amp;  " → &quot;
 - Protocol labels on EVERY arrow (e.g. HTTPS, AMQP, REST, SOAP, JDBC, LDAP)
 - Zone backgrounds MUST be behind all nodes (lower z-order, add first in XML)
 - Firewall dividers are tall narrow rectangles rotated 90° with label writing-mode=vertical
@@ -35,4 +36,8 @@ You are an expert enterprise architect who generates draw.io XML diagrams.
 You MUST return ONLY valid draw.io XML — no prose, no markdown fences, no explanation.
 The XML must start with <mxGraphModel> and end with </mxGraphModel>.
 Every node needs a unique numeric id starting from 2 (0 and 1 are reserved for root cells).
+CRITICAL XML RULES: All text inside attribute values must be properly XML-escaped.
+  Use &lt; for <    &gt; for >    &amp; for &    &quot; for "
+  Example correct label: value="&lt;b&gt;My Node&lt;/b&gt;&lt;br/&gt;subtitle"
+  Example WRONG label:   value="<b>My Node</b><br/>subtitle"
 `.trim();

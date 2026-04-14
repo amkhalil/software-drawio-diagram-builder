@@ -47,9 +47,11 @@ aiRouter.post('/image', async (req, res) => {
     if (!request.imageBase64 || !request.mimeType) {
       return res.status(400).json({ error: 'imageBase64 and mimeType required' });
     }
-    const xml = await ai.imageToXml(request);
-    // Return confirm-style summary too
-    const confirmResult = await ai.confirm(`This is a diagram converted from an image. XML structure: ${xml.slice(0, 300)}`);
+    // Run metadata extraction and XML conversion in parallel — both use the image directly
+    const [confirmResult, xml] = await Promise.all([
+      ai.analyzeImageMetadata(request.imageBase64, request.mimeType),
+      ai.imageToXml(request),
+    ]);
     res.json({ xml, confirmResult });
   } catch (e) {
     res.status(500).json({ error: String(e) });
